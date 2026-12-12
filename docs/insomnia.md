@@ -153,8 +153,8 @@ de la curent, default-ul ar trebui să fie întotdeauna cafeaua … sunet și
 sleep-ul resetat la true, la scoaterea de pe AC"*). AC → battery
 (`LidAwakePolicy.isUnplug`, `Power.onUnplug`) puts the mode on ☕ `Claude` from
 anything — 🛏 `Off`, `Claude + /rc`, `Never sleep` — (`modeOnUnplug`,
-`LidAwake.resetModeOnUnplug`, source `charger out`, silent) and ticks 💓 Sounds
-and 🪫 Sleep under 20% (`LidAwakeSettings.restoreTicksOnUnplug`). So a setting
+`LidAwake.resetModeOnUnplug`, source `charger out`, silent) and ticks 💓 Heartbeat,
+🫀 Flatline and 🪫 Sleep under 20%, each on its own, (`LidAwakeSettings.restoreTicksOnUnplug`). So a setting
 changed at the desk lasts while the charger is in, and one changed on battery
 until the next unplugging; `🔌 Awake on AC` is not touched. Starting the app on
 battery is not an unplugging. This makes the plug-in's two rules above mostly
@@ -1139,7 +1139,27 @@ Stored under `LidAwake.awakeOnAC`, shown as `"awake_on_ac"` in
 `/test/lid-awake/awake-on-ac/<on|off>`. The menu bar icon does not change for
 it; the tooltip's first line says the charger is holding.
 
-## 💓 Sounds: the checkbox that mutes it all (2026-10-21)
+## 💓 Heartbeat and 🫀 Flatline: two sound ticks (2026-10-21, split 2026-12-12)
+
+**Split on 2026-12-12** (Victor: *"două bife diferite … una heartbeat-ul și
+alta pulsul de sfârșit … vreau acum să opresc [heartbeat-ul], dar va rămâne
+semnul de oprire"*). The one "💓 Sounds" row below became two independent rows,
+each default on and each re-ticked on unplug exactly as the single one was:
+
+- **💓 Heartbeat** (`playsHeartbeat`, keeps the old key `LidAwake.sounds`, so
+  the previous state carries over): the lub-dubs and the three quick beats,
+  `heartbeat()`, system-click fallback included.
+- **🫀 Flatline** (`playsFlatline`, key `LidAwake.flatline`): every "it stopped"
+  sound — the flatline `lastBeats()`, the floor's three Bassos, the sleep tone
+  `SleepChime.sound()`.
+
+The output boost/unmute (`boostForBeats`) now runs while *either* is on
+(`playsAnySound`): heartbeat off but flatline on still needs the pulse level for
+the goodbye. `beep` itself is no longer gated; its callers are. State shows
+`"heartbeat"` and `"flatline"` in `/test/lid-awake/state` instead of `"sounds"`.
+What follows is the original single-tick design, still true for each half.
+
+### Original: 💓 Sounds, the checkbox that mutes it all (2026-10-21)
 
 A row under "Sleep under 20%", **ticked by default**. Unticked, every sound
 this app makes is skipped at its source — the heartbeat and the three quick

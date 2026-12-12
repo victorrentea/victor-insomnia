@@ -8,7 +8,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private var modeItems: [LidAwakeMode: NSMenuItem] = [:]
     private var awakeOnACItem: NSMenuItem!
     private var floorItem: NSMenuItem!
-    private var soundsItem: NSMenuItem!
+    private var heartbeatItem: NSMenuItem!
+    private var flatlineItem: NSMenuItem!
     private var remoteControlItem: NSMenuItem!
     private var backgroundItem: NSMenuItem!
     private let backgroundMenu = NSMenu()
@@ -40,11 +41,16 @@ final class StatusMenu: NSObject, NSMenuDelegate {
                                action: #selector(toggleFloor), keyEquivalent: "")
         floorItem.target = self
         menu.addItem(floorItem)
-        soundsItem = NSMenuItem(title: InsomniaMenu.soundsLabel,
-                                action: #selector(toggleSounds), keyEquivalent: "")
-        soundsItem.target = self
-        soundsItem.toolTip = InsomniaMenu.soundsTooltip
-        menu.addItem(soundsItem)
+        heartbeatItem = NSMenuItem(title: InsomniaMenu.heartbeatLabel,
+                                   action: #selector(toggleHeartbeat), keyEquivalent: "")
+        heartbeatItem.target = self
+        heartbeatItem.toolTip = InsomniaMenu.heartbeatTooltip
+        menu.addItem(heartbeatItem)
+        flatlineItem = NSMenuItem(title: InsomniaMenu.flatlineLabel,
+                                  action: #selector(toggleFlatline), keyEquivalent: "")
+        flatlineItem.target = self
+        flatlineItem.toolTip = InsomniaMenu.flatlineTooltip
+        menu.addItem(flatlineItem)
         remoteControlItem = NSMenuItem(title: InsomniaMenu.remoteControlLabel,
                                        action: #selector(toggleRemoteControl), keyEquivalent: "")
         remoteControlItem.target = self
@@ -92,7 +98,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         }
         rows.append((awakeOnACItem, InsomniaMenu.plain(InsomniaMenu.awakeOnACLabel), LidAwakeSettings.staysAwakeOnAC))
         rows.append((floorItem, InsomniaMenu.plain(InsomniaMenu.floorLabel), LidAwakeSettings.sleepsUnderFloor))
-        rows.append((soundsItem, InsomniaMenu.plain(InsomniaMenu.soundsLabel), LidAwakeSettings.playsSounds))
+        rows.append((heartbeatItem, InsomniaMenu.plain(InsomniaMenu.heartbeatLabel), LidAwakeSettings.playsHeartbeat))
+        rows.append((flatlineItem, InsomniaMenu.plain(InsomniaMenu.flatlineLabel), LidAwakeSettings.playsFlatline))
         rows.append((remoteControlItem, InsomniaMenu.plain(InsomniaMenu.remoteControlLabel),
                      ClaudeRemoteControlSettings.isEnabled))
         if !backgroundItem.isHidden {
@@ -198,9 +205,16 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     }
 
     /// Read at the next sound; the lid logic does not change.
-    @objc private func toggleSounds() {
-        LidAwakeSettings.playsSounds.toggle()
-        insomniaInfo("LidAwake: sounds " + (LidAwakeSettings.playsSounds ? "on" : "off"))
+    @objc private func toggleHeartbeat() {
+        LidAwakeSettings.playsHeartbeat.toggle()
+        insomniaInfo("LidAwake: heartbeat " + (LidAwakeSettings.playsHeartbeat ? "on" : "off"))
+        refresh()
+    }
+
+    /// Read at the next stop sound; the lid logic does not change.
+    @objc private func toggleFlatline() {
+        LidAwakeSettings.playsFlatline.toggle()
+        insomniaInfo("LidAwake: flatline " + (LidAwakeSettings.playsFlatline ? "on" : "off"))
         refresh()
     }
 

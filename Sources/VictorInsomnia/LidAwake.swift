@@ -83,17 +83,33 @@ enum LidAwakeSettings {
         set { UserDefaults.standard.set(newValue, forKey: sleepUnderFloorKey) }
     }
 
-    /// **"💓 Sounds"** (2026-10-21, Victor), the checkbox that mutes everything
-    /// this app plays: the heartbeat, the 🫀 flatline, the floor's Bassos and
-    /// the sleep tone. **Default on.** Off, the lid logic is unchanged — only
-    /// silent — and the output is neither boosted nor unmuted, since there is
-    /// nothing to carry.
-    static let soundsKey = "LidAwake.sounds"
+    /// **"💓 Heartbeat"** — until 2026-12-12 the single "💓 Sounds" box
+    /// (2026-10-21), split then, Victor: *"două bife diferite … una heartbeat-ul
+    /// și alta pulsul de sfârșit … vreau acum să opresc [heartbeat-ul], dar va
+    /// rămâne semnul de oprire"*. This one is the lub-dubs under a shut lid
+    /// (and their system-click fallback). **Default on**, and it keeps the old
+    /// key, so whatever "Sounds" was ticked as carries over. Off, the lid
+    /// logic is unchanged — only silent.
+    static let heartbeatKey = "LidAwake.sounds"
 
-    static var playsSounds: Bool {
-        get { UserDefaults.standard.object(forKey: soundsKey) as? Bool ?? true }
-        set { UserDefaults.standard.set(newValue, forKey: soundsKey) }
+    static var playsHeartbeat: Bool {
+        get { UserDefaults.standard.object(forKey: heartbeatKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: heartbeatKey) }
     }
+
+    /// **"🫀 Flatline"** (2026-12-12), the other half of the old "💓 Sounds":
+    /// every "it stopped" sound — the 🫀 flatline when a session ends, the
+    /// floor's three Bassos and the sleep tone on a lid close. **Default on**,
+    /// independent of the heartbeat, reset on unplug the same way.
+    static let flatlineKey = "LidAwake.flatline"
+
+    static var playsFlatline: Bool {
+        get { UserDefaults.standard.object(forKey: flatlineKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: flatlineKey) }
+    }
+
+    /// Either sound on: the output is worth boosting/unmuting for the pulse level.
+    static var playsAnySound: Bool { playsHeartbeat || playsFlatline }
 
     /// **"🔌 Awake on AC"** (2026-11-13, Victor), the checkbox that keeps the
     /// Mac up under a shut lid **while the charger is in**, whatever the mode
@@ -119,15 +135,17 @@ enum LidAwakeSettings {
         return true
     }
 
-    /// The charger came out: 💓 Sounds and 🪫 Sleep under 20% are ticked again
-    /// (`LidAwakePolicy.isUnplug`); `true` when either was off.
+    /// The charger came out: 💓 Heartbeat, 🫀 Flatline and 🪫 Sleep under 20%
+    /// are each ticked again (`LidAwakePolicy.isUnplug`); `true` when any was off.
     @discardableResult
     static func restoreTicksOnUnplug(battery: Int?) -> Bool {
-        let floorWasOff = !sleepsUnderFloor, soundsWereOff = !playsSounds
-        guard floorWasOff || soundsWereOff else { return false }
+        let floorWasOff = !sleepsUnderFloor, heartbeatWasOff = !playsHeartbeat, flatlineWasOff = !playsFlatline
+        guard floorWasOff || heartbeatWasOff || flatlineWasOff else { return false }
         sleepsUnderFloor = true
-        playsSounds = true
-        let what = [floorWasOff ? "Sleep under \(LidAwakePolicy.batteryFloorPercent)%" : nil, soundsWereOff ? "Sounds" : nil]
+        playsHeartbeat = true
+        playsFlatline = true
+        let what = [floorWasOff ? "Sleep under \(LidAwakePolicy.batteryFloorPercent)%" : nil,
+                    heartbeatWasOff ? "Heartbeat" : nil, flatlineWasOff ? "Flatline" : nil]
             .compactMap { $0 }.joined(separator: " and ")
         insomniaInfo("LidAwake: charger out at \(battery.map { "\($0)%" } ?? "?") — \(what) ticked again")
         return true
@@ -596,7 +614,8 @@ final class LidAwake {
             + "\"battery\":\(battery.map(String.init) ?? "null"),"
             + "\"sleeps_under_floor\":\(LidAwakeSettings.sleepsUnderFloor),"
             + "\"awake_on_ac\":\(LidAwakeSettings.staysAwakeOnAC),"
-            + "\"sounds\":\(LidAwakeSettings.playsSounds),"
+            + "\"heartbeat\":\(LidAwakeSettings.playsHeartbeat),"
+            + "\"flatline\":\(LidAwakeSettings.playsFlatline),"
             + "\"working\":[\(working.map(String.init).joined(separator: ","))],"
             + "\"beating\":\(wasBeating),"
             + "\"beats\":\(beatCount),"
@@ -950,6 +969,7 @@ final class LidAwake {
             DispatchQueue.main.async { FloorOverlay.show(battery: pct) }
             for i in 0..<3 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.25) { [weak self] in
+                    guard LidAwakeSettings.playsFlatline else { return }
                     self?.beep(named: "Basso")
                 }
             }
@@ -1062,8 +1082,8 @@ final class LidAwake {
     /// `volumeBeforeBeats` nil and the beats simply play at whatever the machine
     /// is set to — the pulse is worth more than the level.
     private func boostForBeats(_ wanted: Bool) {
-        // Sounds off: nothing to carry, so a boost already taken is given back.
-        if wanted && LidAwakeSettings.playsSounds {
+        // Both sounds off: nothing to carry, so a boost already taken is given back.
+        if wanted && LidAwakeSettings.playsAnySound {
             // Never raise the volume onto something that is already playing.
             if let playing = PulseOutput.otherAppPlaying() {
                 if !boostRefused {
@@ -1159,7 +1179,7 @@ final class LidAwake {
     }
 
     private func heartbeat() {
-        guard LidAwakeSettings.playsSounds else { return }
+        guard LidAwakeSettings.playsHeartbeat else { return }
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
 
@@ -1254,7 +1274,7 @@ final class LidAwake {
     /// end of a session, not 360 times an hour, and holding a decoded 72 KB file
     /// for hours to use it once is the waste the cache exists to avoid.
     private func lastBeats() {
-        guard LidAwakeSettings.playsSounds else { return }
+        guard LidAwakeSettings.playsFlatline else { return }
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
 
@@ -1304,8 +1324,8 @@ final class LidAwake {
         return player
     }
 
+    /// Not gated itself: its callers are (heartbeat → 💓, Bassos/flatline → 🫀).
     private func beep(named name: String, volume: Float = LidAwake.beepVolume) {
-        guard LidAwakeSettings.playsSounds else { return }
         DispatchQueue.main.async {
             // A fresh NSSound per beat: a shared instance that is still playing
             // ignores `play()`, which would silently swallow the second beat —

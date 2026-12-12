@@ -35,9 +35,9 @@ final class InsomniaMenuTests: XCTestCase {
     /// left stop, ticked or not, so the emojis line up.
     func testTheTickIsInFrontAndEveryTitleStartsOnTheSameStop() {
         let ticked = Menu.row(Menu.plain(Menu.floorLabel), ticked: true)
-        let unticked = Menu.row(Menu.plain(Menu.soundsLabel), ticked: false)
+        let unticked = Menu.row(Menu.plain(Menu.heartbeatLabel), ticked: false)
         XCTAssertEqual(ticked.string, Menu.checkMark + "\t" + Menu.floorLabel)
-        XCTAssertEqual(unticked.string, "\t" + Menu.soundsLabel)
+        XCTAssertEqual(unticked.string, "\t" + Menu.heartbeatLabel)
         for row in [ticked, unticked] {
             let style = row.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
             XCTAssertEqual(style?.tabStops.map(\.location), [Menu.tickStop])

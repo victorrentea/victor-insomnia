@@ -164,9 +164,12 @@ enum InsomniaMenu {
         + "above and whether or not a Claude is working. Unticked, it sleeps unless the mode holds it. "
         + "On battery the mode decides either way."
 
-    static let soundsLabel = "💓 Sounds"
-    static let soundsTooltip = "The heartbeat under a shut lid, the flatline, the floor's beeps and the sleep tone. "
-        + "Unticked, the lid behaves the same, silently."
+    static let heartbeatLabel = "💓 Heartbeat"
+    static let heartbeatTooltip = "The lub-dub every few seconds while a shut lid holds the Mac awake. "
+        + "Unticked, the lid behaves the same, silently. Ticked again when the charger comes out."
+    static let flatlineLabel = "🫀 Flatline"
+    static let flatlineTooltip = "The stop signal: the flatline when the hold ends, the floor's beeps and the sleep tone. "
+        + "Unticked, the lid behaves the same, silently. Ticked again when the charger comes out."
 
     static let quitLabel = "Quit"
     static let quitHint = "⌘Q"

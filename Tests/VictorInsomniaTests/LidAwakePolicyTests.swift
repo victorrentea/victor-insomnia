@@ -242,18 +242,41 @@ final class LidAwakePolicyTests: XCTestCase {
 
     func testUnpluggingTicksSoundsAndTheFloorAgain() {
         let defaults = UserDefaults.standard
-        let floor = defaults.object(forKey: LidAwakeSettings.sleepUnderFloorKey)
-        let sounds = defaults.object(forKey: LidAwakeSettings.soundsKey)
-        defer {
-            defaults.set(floor, forKey: LidAwakeSettings.sleepUnderFloorKey)
-            defaults.set(sounds, forKey: LidAwakeSettings.soundsKey)
-        }
+        let keys = [LidAwakeSettings.sleepUnderFloorKey, LidAwakeSettings.heartbeatKey, LidAwakeSettings.flatlineKey]
+        let saved = keys.map { defaults.object(forKey: $0) }
+        defer { for (key, value) in zip(keys, saved) { defaults.set(value, forKey: key) } }
         LidAwakeSettings.sleepsUnderFloor = false
-        LidAwakeSettings.playsSounds = false
+        LidAwakeSettings.playsHeartbeat = false
+        LidAwakeSettings.playsFlatline = false
         XCTAssertTrue(LidAwakeSettings.restoreTicksOnUnplug(battery: 80))
         XCTAssertTrue(LidAwakeSettings.sleepsUnderFloor)
-        XCTAssertTrue(LidAwakeSettings.playsSounds)
-        XCTAssertFalse(LidAwakeSettings.restoreTicksOnUnplug(battery: 80), "both ticked: nothing to do")
+        XCTAssertTrue(LidAwakeSettings.playsHeartbeat)
+        XCTAssertTrue(LidAwakeSettings.playsFlatline)
+        XCTAssertFalse(LidAwakeSettings.restoreTicksOnUnplug(battery: 80), "all ticked: nothing to do")
+    }
+
+    /// 2026-12-12, Victor: the two sound ticks are independent — heartbeat off,
+    /// the stop signal stays; each is ticked again on unplug on its own.
+    func testHeartbeatAndFlatlineAreIndependentTicks() {
+        let defaults = UserDefaults.standard
+        let keys = [LidAwakeSettings.sleepUnderFloorKey, LidAwakeSettings.heartbeatKey, LidAwakeSettings.flatlineKey]
+        let saved = keys.map { defaults.object(forKey: $0) }
+        defer { for (key, value) in zip(keys, saved) { defaults.set(value, forKey: key) } }
+        LidAwakeSettings.sleepsUnderFloor = true
+        LidAwakeSettings.playsHeartbeat = true
+        LidAwakeSettings.playsFlatline = true
+        LidAwakeSettings.playsHeartbeat = false
+        XCTAssertTrue(LidAwakeSettings.playsFlatline, "heartbeat off leaves the stop signal on")
+        XCTAssertTrue(LidAwakeSettings.playsAnySound, "the flatline still needs the pulse level")
+        XCTAssertTrue(LidAwakeSettings.restoreTicksOnUnplug(battery: 80))
+        XCTAssertTrue(LidAwakeSettings.playsHeartbeat)
+        LidAwakeSettings.playsFlatline = false
+        XCTAssertTrue(LidAwakeSettings.playsHeartbeat, "flatline off leaves the heartbeat on")
+        XCTAssertTrue(LidAwakeSettings.restoreTicksOnUnplug(battery: 80))
+        XCTAssertTrue(LidAwakeSettings.playsFlatline)
+        LidAwakeSettings.playsHeartbeat = false
+        LidAwakeSettings.playsFlatline = false
+        XCTAssertFalse(LidAwakeSettings.playsAnySound)
     }
 
     /// 2026-10-22, Victor: on the plug-in Never sleep goes back to Claude, or to
