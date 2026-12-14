@@ -33,7 +33,7 @@ ls -lh "$ZIP"
 
 gh release create "$TAG" "$ZIP" install.sh \
     --title "Victor Insomnia $TAG" \
-    --notes "Install or update: \`curl -fsSL https://raw.githubusercontent.com/victorrentea/victor-insomnia/master/install.sh | bash\`
+    --notes "Install or update: \`curl -fsSL https://raw.githubusercontent.com/victorrentea/victor-insomnia/main/install.sh | bash\`
 
 Universal app (Apple silicon + Intel), macOS 13+, ad-hoc signed. The installer asks for your password once, for the sudoers rule that allows exactly \`pmset -a disablesleep 0|1\`."
 echo "✅ Released $TAG"

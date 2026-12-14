@@ -1,7 +1,7 @@
 #!/bin/bash
 # Install Victor Insomnia on this Mac — one command, no Xcode needed:
 #
-#   curl -fsSL https://raw.githubusercontent.com/victorrentea/victor-insomnia/master/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/victorrentea/victor-insomnia/main/install.sh | bash
 #
 # Keeps a MacBook running with the lid shut while a Claude Code session is
 # working. What this script does, in order (safe to re-run):

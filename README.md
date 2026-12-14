@@ -30,7 +30,7 @@ flatline when the work is done and the Mac is about to sleep.
 ## Install
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/victorrentea/victor-insomnia/master/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/victorrentea/victor-insomnia/main/install.sh | bash
 ```
 
 It downloads the latest release (one app for Apple silicon and Intel, macOS
