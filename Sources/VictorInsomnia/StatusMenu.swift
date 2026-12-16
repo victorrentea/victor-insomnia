@@ -82,7 +82,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         let digits = InsomniaMenu.iconCounts(counts, mode: mode, refused: refused)
         let tint = InsomniaMenu.iconTint(counts, mode: mode, refused: refused)
         let floor = InsomniaMenu.showsFloor(ticked: LidAwakeSettings.sleepsUnderFloor, underFloor: lid.underFloor)
-        statusItem.button?.image = InsomniaIcon.look(mode: mode).image(digits: digits, tint: tint, floor: floor)
+        statusItem.button?.image = MenuBarInk.baked(InsomniaIcon.look(mode: mode).image(digits: digits, tint: tint, floor: floor))
         statusItem.button?.toolTip = InsomniaMenu.tooltip(mode: mode, holding: holding,
                                                             counts: counts, floor: floor, refused: refused,
                                                             heldOnAC: LidAwakeSettings.staysAwakeOnAC && Power.isOnAC())

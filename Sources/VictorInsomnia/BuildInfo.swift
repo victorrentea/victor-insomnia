@@ -1,4 +1,4 @@
 enum BuildInfo {
     // Rewritten by build-app.sh.
-    static let time = "Dec 4, 22:20"
+    static let time = "Dec 16, 09:33"
 }

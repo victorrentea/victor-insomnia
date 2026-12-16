@@ -357,8 +357,7 @@ enum InsomniaIcon: Equatable {
             let spot = NSRect(x: (glyphWidth - base.size.width) / 2, y: 0,
                               width: base.size.width, height: base.size.height)
             if base.isTemplate {
-                let dark = NSAppearance.currentDrawing().bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-                Self.tinted(base, dark ? .white : .black).draw(in: spot)
+                MenuBarInk.baked(base)?.draw(in: spot)
             } else {
                 base.draw(in: spot)
             }
@@ -435,15 +434,6 @@ enum InsomniaIcon: Equatable {
             ? lime : NSColor(srgbRed: 0, green: 0.55, blue: 0, alpha: 1)
     }
 
-    private static func tinted(_ template: NSImage, _ color: NSColor) -> NSImage {
-        NSImage(size: template.size, flipped: false) { r in
-            template.draw(in: r)
-            color.set()
-            r.fill(using: .sourceAtop)
-            return true
-        }
-    }
-
     /// **🛏️, drawn** (2026-10-08, Victor: *"the bed should resemble this 🛏️"*).
     /// SF Symbols only has `bed.double`, a front view; the emoji is a single
     /// bed from the side — tall headboard, lower footboard, pillow tipped back
@@ -493,8 +483,7 @@ enum InsomniaIcon: Equatable {
         let size = NSSize(width: height * 21 / 16.8, height: height)
         let image = NSImage(size: size, flipped: false) { r in
             let s = r.width / 20
-            let dark = NSAppearance.currentDrawing().bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-            (dark ? NSColor.white : NSColor.black).setFill()
+            MenuBarInk.color.setFill()
             bedPath(scale: s).fill()
             let slash = NSBezierPath()
             slash.move(to: NSPoint(x: 1.5 * s, y: 15.5 * s))
